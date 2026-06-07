@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Test whether rectangular furniture can move through a 2D hallway."
+    />
+    <title>Furniture Route Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">2D motion planning</p>
+          <h1>Furniture Route Lab</h1>
+          <p class="hero-copy">
+            Test a top-down route before the lifting starts.
+          </p>
+        </div>
+        <div class="legend" aria-label="Diagram legend">
+          <span><i class="swatch start"></i>Start</span>
+          <span><i class="swatch goal"></i>Goal</span>
+          <span><i class="swatch furniture"></i>Furniture</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="controls" aria-label="Simulation controls">
+          <div class="control-section">
+            <div class="section-heading">
+              <span class="step-number">1</span>
+              <div>
+                <h2>Hallway</h2>
+                <p>Choose a starting floor plan.</p>
+              </div>
+            </div>
+
+            <label>
+              Layout
+              <select id="preset">
+                <option value="l-turn">L-shaped turn</option>
+                <option value="straight">Straight hallway</option>
+                <option value="u-turn">U-shaped landing</option>
+                <option value="custom">Custom room</option>
+              </select>
+            </label>
+
+            <div id="custom-controls" class="custom-controls" hidden>
+              <div class="field-row">
+                <label>
+                  Workspace width
+                  <input id="room-width" type="number" min="200" max="1500" step="10" value="600" />
+                </label>
+                <label>
+                  Workspace height
+                  <input id="room-height" type="number" min="200" max="1500" step="10" value="450" />
+                </label>
+              </div>
+              <div class="corner-generator">
+                <label>
+                  Number of corners
+                  <input id="corner-count" type="number" min="3" max="20" step="1" value="4" />
+                </label>
+                <button id="generate-corners-button" class="small-button" type="button">
+                  Generate
+                </button>
+              </div>
+              <div class="editor-actions">
+                <button id="add-corner-button" class="small-button" type="button">
+                  Add corner on wall
+                </button>
+                <button id="remove-corner-button" class="small-button" type="button">
+                  Remove corner
+                </button>
+                <button id="pick-start-button" class="small-button" type="button">
+                  Pick start
+                </button>
+                <button id="pick-goal-button" class="small-button" type="button" disabled>
+                  Pick goal
+                </button>
+                <button id="reset-room-button" class="small-button" type="button">
+                  Reset shape
+                </button>
+              </div>
+              <label class="toggle-row">
+                <input id="show-measurements" type="checkbox" />
+                Show wall lengths and interior angles
+              </label>
+              <div class="saved-rooms">
+                <label>
+                  Save name
+                  <input id="save-name" type="text" maxlength="40" placeholder="e.g. Apartment hallway" />
+                </label>
+                <button id="save-room-button" class="small-button" type="button">
+                  Save room
+                </button>
+                <label>
+                  Saved rooms
+                  <select id="saved-room-select">
+                    <option value="">No saved rooms</option>
+                  </select>
+                </label>
+                <div class="saved-room-actions">
+                  <button id="load-room-button" class="small-button" type="button" disabled>
+                    Load
+                  </button>
+                  <button id="delete-room-button" class="small-button danger-button" type="button" disabled>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <p id="custom-help" class="editor-help">
+                Shape the room first. Drag corners or choose “Add corner on wall.”
+              </p>
+            </div>
+          </div>
+
+          <div id="furniture-section" class="control-section">
+            <div class="section-heading">
+              <span class="step-number">2</span>
+              <div>
+                <h2>Furniture</h2>
+                <p>Dimensions are in centimeters.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Length
+                <input id="length" type="number" min="40" max="260" step="5" value="150" />
+              </label>
+              <label>
+                Width
+                <input id="width" type="number" min="30" max="140" step="5" value="70" />
+              </label>
+            </div>
+
+            <label>
+              Safety clearance
+              <div class="range-row">
+                <input id="clearance" type="range" min="0" max="10" step="1" value="3" />
+                <output id="clearance-output" for="clearance">3 cm</output>
+              </div>
+            </label>
+
+            <div class="manual-actions">
+              <button id="manual-button" class="small-button" type="button">
+                Manual solve
+              </button>
+              <button id="reset-furniture-button" class="small-button" type="button" disabled>
+                Reset furniture
+              </button>
+            </div>
+            <p class="editor-help">
+              In manual mode, drag the furniture body to move it and use the round handle to rotate.
+            </p>
+          </div>
+
+          <div id="search-section" class="control-section">
+            <div class="section-heading">
+              <span class="step-number">3</span>
+              <div>
+                <h2>Search quality</h2>
+                <p>Finer searches inspect more poses.</p>
+              </div>
+            </div>
+
+            <label>
+              Resolution
+              <select id="resolution">
+                <option value="coarse">Quick · 10 cm / 15°</option>
+                <option value="standard" selected>Standard · 5 cm / 10°</option>
+                <option value="fine">Fine · 5 cm / 5°</option>
+              </select>
+            </label>
+          </div>
+
+          <button id="run-button" class="primary-button" type="button">
+            Find a route
+          </button>
+          <button id="replay-button" class="secondary-button" type="button" disabled>
+            Replay route
+          </button>
+
+          <div id="result" class="result idle" role="status" aria-live="polite">
+            <strong>Ready to simulate</strong>
+            <span>Adjust the setup, then find a route.</span>
+          </div>
+
+          <p class="disclaimer">
+            Floor-plan estimate only. It does not account for tilting, height,
+            stairs, soft furniture, or removable parts.
+          </p>
+        </aside>
+
+        <section class="stage-panel">
+          <div class="stage-toolbar">
+            <div>
+              <strong id="layout-name">L-shaped turn</strong>
+              <span id="layout-meta">600 × 450 cm workspace</span>
+            </div>
+            <span id="pose-readout">Ready</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="simulation-canvas" width="1000" height="720">
+              Your browser does not support HTML Canvas.
+            </canvas>
+          </div>
+
+          <div class="stage-footer">
+            <p id="stage-help">
+              The line tracks the furniture center. Highlighted poses mark key
+              changes in direction or rotation.
+            </p>
+            <div id="progress-track" class="progress-track" aria-hidden="true">
+              <span id="progress-bar"></span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
